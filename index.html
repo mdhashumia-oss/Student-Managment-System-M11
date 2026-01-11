@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Management System</title>
+<link rel="stylesheet" href="style.css"
+>
+</head>
+<body>
+<h2 class="title">Student Managment System</h2>
+   <form id = "infoStudent" class =  "form-container">
+      <input type="text" name="name" Placeholder="Student Name"/>
+      <input type="number" name="age" placeholder="Student Age"/>
+      <input type="text" name="grade" placeholder="Student Grade"/>
+      <button type="submit">Add Student</button>
+    </form>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Grade</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody">
+        <!--JS data will be inserted here-->
+    </tbody>
+</table>
+<script>
+    
+    const form = document.getElementById("infoStudent");
+    const tableBody = document.getElementById("tableBody");
+
+    let editIndex = null;
+    //Load data on page load
+    document.addEventListener("DOMContentLoaded", loadStudents);
+    //Submit form
+    form.addEventListener("submit", function(e){
+        e.preventDefault();
+
+        const name = form.name.value;
+        const age = form.age.value;
+        const grade = form.grade.value;
+
+        let students = getStudents();
+
+        if(editIndex !== null){
+            //Update existing row
+            students[editIndex] = {name, age, grade};
+            editIndex = null;
+            form.querySelector("button[type='submit']").innerText = "Add Student";
+        }else{
+            //Add new student
+            students.push({name, age, grade});
+        }
+        localStorage.setItem("students", JSON.stringify(students));
+        form.reset();
+        loadStudents();
+    });
+
+    //load students to table
+    function loadStudents(){
+        tableBody.innerHTML="";
+        const students = getStudents();
+
+
+        students.forEach((student, index) => {
+            const tr = document.createElement("tr");
+             tr.innerHTML =`
+            <td>${student.name}</td>
+            <td>${student.age}</td>
+            <td>${student.grade}</td>
+            <td>
+                <button class="edit-btn" onclick="editStudent(${index})">Edit</button>
+                <button class="delete-btn" onclick="deleteStudent(${index})">Delete</button>
+            </td>
+       `;
+ 
+        tableBody.appendChild(tr);
+        });
+        
+    }
+    //Get students
+    function getStudents(){
+        return localStorage.getItem("students")
+
+        ? JSON.parse(localStorage.getItem("students"))
+        :[];
+    };
+  //Delete student
+  function deleteStudent(index){
+    let students = getStudents();
+    students.splice(index, 1);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadStudents();
+
+  }
+
+  //Edit student
+  function editStudent(index){
+    const students = getStudents();
+    const student = students[index];
+
+    form.name.value = student.name;
+    form.age.value = student.age;
+    form.grade.value = student.grade;
+
+
+    editIndex = index;
+    form.querySelector("button[type='submit']").innerText = "Update Student";
+  }
+        
+
+</script>
+<link rel="scriptsheet" href="student.js">
+</body>
+
+</html>
